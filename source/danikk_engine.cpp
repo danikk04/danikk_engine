@@ -25,6 +25,7 @@
 #include <danikk_framework/misc/main.h>
 
 #include <danikk_engine/danikk_engine.h>
+#include <danikk_engine/render_statistics.h>
 #include <danikk_engine/texture.h>
 #include <danikk_engine/input.h>
 #include <danikk_engine/localization.h>
@@ -493,6 +494,7 @@ namespace danikk_engine
             glfwPollEvents();
         	glUniform1f(shader_layout_locations::time_factor, game_time);
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+            beginRenderStatisticsFrame();
             danikk_engine_game::frame();
 
             cursor_delta = cursor_pos - last_cursor_pos;

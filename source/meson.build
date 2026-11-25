@@ -14,6 +14,7 @@ danikk_engine_source = files(
     'dynamic_mesh.cpp',
     'mesh.cpp',
     'model.cpp',
+    'render_statistics.cpp',
     'shader.cpp',
     'sprite.cpp',
     'style.cpp',

@@ -3,6 +3,7 @@
 #include <danikk_engine/internal/data_manager.h>
 #include <danikk_engine/internal/glexec.h>
 #include <danikk_engine/internal/gl_object_manager.h>
+#include <danikk_engine/internal/render_statistics.h>
 
 #include <danikk_framework/glm.h>
 
@@ -169,9 +170,15 @@ namespace danikk_engine
 
 	void Mesh::generateBuffers()
 	{
+		const bool had_resources = element_buffer_object != 0 || vertex_buffer_object != 0 || vertex_array_object != 0;
     	vertex_buffer_object = glGenBuffer();
     	vertex_array_object = glGenVertexArray();
 		element_buffer_object = glGenBuffer();
+		const bool has_resources = element_buffer_object != 0 || vertex_buffer_object != 0 || vertex_array_object != 0;
+		if(!had_resources && has_resources)
+		{
+			internal::recordMeshResourcesAllocated();
+		}
 	}
 
 	void Mesh::setData(const float* vertexes, size_t vertexes_array_size, const gl_point_index_t* indexes,  size_t indexes_count)
@@ -192,6 +199,7 @@ namespace danikk_engine
 
 	void Mesh::free()
 	{
+		const bool had_resources = element_buffer_object != 0 || vertex_buffer_object != 0 || vertex_array_object != 0;
 		if(element_buffer_object) glDeleteBuffer(element_buffer_object);
 		if(vertex_buffer_object) glDeleteBuffer(vertex_buffer_object);
 		if(vertex_array_object) glDeleteVertexArray(vertex_array_object);
@@ -199,6 +207,10 @@ namespace danikk_engine
 		vertex_buffer_object = 0;
 		vertex_array_object = 0;
 		indexes_count = 0;
+		if(had_resources)
+		{
+			internal::recordMeshResourcesReleased();
+		}
 	}
 
 	bool Mesh::isNull()
@@ -226,6 +238,7 @@ namespace danikk_engine
 		glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer_object);
 		glBindVertexArray(vertex_array_object);
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, element_buffer_object);
+		internal::recordDrawCall();
 		glDrawElements(
 			GL_TRIANGLES,
 			static_cast<GLsizei>(index_count),
