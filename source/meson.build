@@ -10,7 +10,6 @@ danikk_engine_source = files(
     'gui_subwindow.cpp',
     'gui.cpp',
     'key_bind.cpp',
-    'localization.cpp',
     'dynamic_mesh.cpp',
     'mesh.cpp',
     'model.cpp',

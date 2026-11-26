@@ -53,7 +53,7 @@ namespace danikk_engine
 
 		void draw(const char* str, size_t str_size, vec2 pos, vec2 size, TextStyle& style);
 
-		void draw(Array<uint32, 512>& chars, vec2 pos, vec2 size, TextStyle& style);
+		void draw(Array<uint32, 2048>& chars, vec2 pos, vec2 size, TextStyle& style);
 
 		/**
 		 * @brief Appends one centered line of textured glyph quads to 3D atlas batches.

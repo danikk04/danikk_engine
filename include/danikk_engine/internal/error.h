@@ -1,7 +1,5 @@
 #pragma once
 
-#include <danikk_engine/localization.h>
-
 namespace danikk_engine
 {
 	void fatalError();

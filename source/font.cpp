@@ -187,7 +187,7 @@ namespace danikk_engine
 
 	void Font::draw(const char* str, size_t str_size, vec2 pos, vec2 size, TextStyle& style)
 	{
-		Array<uint32, 512> chars;
+		Array<uint32, 2048> chars;
 		uint32 char_counter = 0;
 		const char* end = str + str_size;
 		for(const char* current = str; current < end;)
@@ -202,7 +202,7 @@ namespace danikk_engine
 		draw(chars, pos, size, style);
 	}
 
-	void Font::draw(Array<uint32, 512>& chars, vec2 pos, vec2 size, TextStyle& style)
+	void Font::draw(Array<uint32, 2048>& chars, vec2 pos, vec2 size, TextStyle& style)
 	{
 		FontData& data = *container->font_ptr;
 		const vec2 char_size(style.absolute_char_width, style.absolute_char_height);
@@ -276,7 +276,7 @@ namespace danikk_engine
 		const vec3& right_axis, const vec3& up_axis, const vec2& glyph_size, float char_spacing)
 	{
 		FontData& data = *container->font_ptr;
-		Array<uint32, 512> characters;
+		Array<uint32, 2048> characters;
 		const char* current = text.data();
 		const char* end = current + text.size();
 		while(current < end && characters.size() < characters.capacity())

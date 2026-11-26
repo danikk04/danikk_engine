@@ -28,7 +28,6 @@
 #include <danikk_engine/render_statistics.h>
 #include <danikk_engine/texture.h>
 #include <danikk_engine/input.h>
-#include <danikk_engine/localization.h>
 #include <danikk_engine/internal/data_manager.h>
 #include <danikk_engine/internal/gl_object_manager.h>
 #include <danikk_engine/internal/glexec.h>
@@ -475,10 +474,7 @@ namespace danikk_engine
         argv::log();
         formatLogInfo("BIT : %", sizeof(size_t) * 8);
 
-    	danikk_framework::setLocale("ru_RU");
-	    danikk_framework::initLocalization();
 	    danikk_framework::default_random.init();
-    	danikk_engine::initLocaliztion();
 
 
     	cwdToExd();

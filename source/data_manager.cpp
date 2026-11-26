@@ -16,7 +16,6 @@
 #include <danikk_engine/shader.h>
 #include <danikk_engine/texture.h>
 #include <danikk_engine/font.h>
-#include <danikk_engine/localization.h>
 
 #include <danikk_engine/internal/gl_object_manager.h>
 #include <danikk_engine/internal/asset.h>
