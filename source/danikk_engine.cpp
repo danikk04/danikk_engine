@@ -25,6 +25,7 @@
 #include <danikk_framework/misc/main.h>
 
 #include <danikk_engine/danikk_engine.h>
+#include <danikk_engine/profiler.h>
 #include <danikk_engine/render_statistics.h>
 #include <danikk_engine/texture.h>
 #include <danikk_engine/input.h>
@@ -482,25 +483,11 @@ namespace danikk_engine
         is_main_thread = true;
     }
 
-	static FrameProfileCallback frame_profile_callback = nullptr;
-
-	void setFrameProfileCallback(FrameProfileCallback callback)
-	{
-		frame_profile_callback = callback;
-	}
-
 	template<typename Function>
-	static void profileFramePhase(FrameProfileCallback callback, const char* name, const Function& action)
+	static void profileFramePhase(const char* name, const Function& action)
 	{
-		if(callback == nullptr)
-		{
-			action();
-			return;
-		}
-		const auto start = steady_clock::now();
+		const auto scope = Watcher::create(name);
 		action();
-		const auto elapsed = duration_cast<nanoseconds>(steady_clock::now() - start);
-		callback(FrameProfileEvent::measured_scope, name, static_cast<uint64>(elapsed.count()));
 	}
 
 	static void clearFrameBuffers()
@@ -527,28 +514,24 @@ namespace danikk_engine
 	{
 		while(!glfwWindowShouldClose(window))
 		{
-			const FrameProfileCallback profile = frame_profile_callback;
-			if(profile != nullptr)
-			{
-				profile(FrameProfileEvent::begin_frame, nullptr, 0);
-			}
+			profiler::beginFrame();
 			mouse_scroll_delta = 0.0f;
-			profileFramePhase(profile, "glfwPollEvents", glfwPollEvents);
+			profileFramePhase("glfwPollEvents", glfwPollEvents);
 			glUniform1f(shader_layout_locations::time_factor, game_time);
-			profileFramePhase(profile, "glClear", clearFrameBuffers);
+			profileFramePhase("glClear", clearFrameBuffers);
 			beginRenderStatisticsFrame();
 			danikk_engine_game::frame();
 
 			cursor_delta = cursor_pos - last_cursor_pos;
 			last_cursor_pos = cursor_pos;
 
-			profileFramePhase(profile, "danikk_engine::drawGui", drawGui);
-			profileFramePhase(profile, "glfwSwapBuffers", presentFrame);
+			profileFramePhase("danikk_engine::drawGui", drawGui);
+			profileFramePhase("glfwSwapBuffers", presentFrame);
 			fps_counter.check();
 			glUniform1f(shader_layout_locations::time_factor, sin(game_time));
 			if(gl_thing_execute_requied)
 			{
-				profileFramePhase(profile, "danikk_engine::serviceGraphicsWork", gl_thing);
+				profileFramePhase("danikk_engine::serviceGraphicsWork", gl_thing);
 				gl_thing_execute_requied = false;
 				gl_operation_mutex.unlock();
 			}
@@ -556,10 +539,7 @@ namespace danikk_engine
 			ms_timestamp_seconds += static_cast<double>(getTargetFrameDelay());
 			ms_timestamp = static_cast<uint32>(static_cast<uint64>(ms_timestamp_seconds * 1000.0));
 			frame_count++;
-			if(profile != nullptr)
-			{
-				profile(FrameProfileEvent::end_frame, nullptr, 0);
-			}
+			profiler::endFrame();
 		}
 	}
 }
