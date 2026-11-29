@@ -28,6 +28,19 @@ namespace danikk_engine
 
     uint64 frameCount();
 
+	enum class FrameProfileEvent : uint8
+	{
+		begin_frame,
+		measured_scope,
+		end_frame
+	};
+
+	/** @brief Receives engine frame boundaries and wall-clock times for named main-thread scopes. */
+	using FrameProfileCallback = void (*)(FrameProfileEvent event, const char* name, uint64 elapsed_nanoseconds);
+
+	/** @brief Installs an optional main-thread profiler hook. Pass nullptr to disable it. */
+	void setFrameProfileCallback(FrameProfileCallback callback);
+
     vec2 getPixelSize();
 
 	class Texture;
