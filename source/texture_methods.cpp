@@ -28,8 +28,12 @@ namespace danikk_engine
     {
     	if(filter == texture_filters::linear)
     	{
-	    	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	    	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+			GLfloat maximum_anisotropy = 1.0f;
+			glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY, &maximum_anisotropy);
+			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY,
+				glm::min(4.0f, maximum_anisotropy));
     	}
     	else
     	{
@@ -38,7 +42,6 @@ namespace danikk_engine
     	}
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S,  GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T,  GL_REPEAT);
-		//glGenerateMipmap(GL_TEXTURE_2D);
     }
 
 	void initTextureRenderer()
