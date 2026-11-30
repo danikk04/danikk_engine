@@ -20,6 +20,8 @@ namespace danikk_engine
 
 		bool loadDataToBuffer(const char* path, bool is_fatal);
 
+		bool loadAssetToBuffer(const char* relative_path);
+
 	    extern MemoryBuffer asset_load_buffer;
 	    extern String localpath_buffer;
 	    extern danikk_framework::DynamicDictionary<danikk_framework::String, AssetContainer*> assets;

@@ -53,7 +53,7 @@ namespace danikk_engine
 
 			data_archive = zip_open(current_path_buffer.c_string(), ZIP_RDONLY, &error);
 
-			if(!error)
+			if(data_archive != nullptr)
 			{
 				return;
 			}
@@ -95,11 +95,18 @@ namespace danikk_engine
 	        return loadDataToBuffer(localpath_buffer.c_string(), is_fatal);
 	    }
 
+		bool loadAssetToBuffer(const char* relative_path)
+		{
+			localpath_buffer.clear();
+			localpath_buffer << data_directory << relative_path;
+			return loadDataToBuffer(localpath_buffer.c_string(), false);
+		}
+
 	    bool loadDataToBuffer(const char* path, bool is_fatal)
 	    {
 	        if(zip_is_exits)
 	        {
-	            const char* zip_path = localpath_buffer.c_string();
+	            const char* zip_path = path;
 	            zip_stat_t data_stat;
 
 	            zip_stat_init(&data_stat);
@@ -111,20 +118,19 @@ namespace danikk_engine
 	                return false;
 	            }
 
-	            zip_file* data_zip_file = zip_fopen(data_archive, zip_path , ZIP_RDONLY);
-
-	            size_t data_size = data_stat.size;
-
-	            asset_load_buffer.resize(data_size);
-
-	            error = zip_fread(data_zip_file, asset_load_buffer.data(), data_size);
-
-	            if(error)
+	            zip_file* data_zip_file = zip_fopen(data_archive, zip_path, 0);
+	            if(data_zip_file == nullptr)
 	            {
 	                return false;
 	            }
-
+	            const size_t data_size = data_stat.size;
+	            asset_load_buffer.resize(data_size);
+	            const zip_int64_t bytes_read = zip_fread(data_zip_file, asset_load_buffer.data(), data_size);
 	            zip_fclose(data_zip_file);
+	            if(bytes_read < 0 || static_cast<zip_uint64_t>(bytes_read) != data_size)
+	            {
+	                return false;
+	            }
 	        }
 	        else
 	        {
