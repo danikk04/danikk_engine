@@ -9,7 +9,6 @@
 #include <danikk_engine/internal/data_manager.h>
 #include <danikk_engine/internal/gl_object_manager.h>
 #include <danikk_engine/internal/glexec.h>
-#include <danikk_engine/matrix/uv.h>
 
 namespace danikk_engine
 {
@@ -117,13 +116,4 @@ namespace danikk_engine
 	{
 		bindTexture(texture_handle, index);
 	}
-
-    void Texture::draw(const mat4& world, const mat4& uv, const vec4& color)
-    {
-    	setWorldMatrix(world);
-    	setUVMatrix(uv);
-    	setDrawColor(color);
-	    drawQuadMesh();
-    }
-
 }

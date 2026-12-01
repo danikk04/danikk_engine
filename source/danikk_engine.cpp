@@ -33,7 +33,6 @@
 #include <danikk_engine/internal/gl_object_manager.h>
 #include <danikk_engine/internal/glexec.h>
 #include <danikk_engine/internal/error.h>
-#include <danikk_engine/dynamic_mesh.h>
 #include <danikk_engine/shader.h>
 
 #include <GL/gl.h>
@@ -324,8 +323,6 @@ namespace danikk_engine
 		glfwSwapBuffers(window);
 
 		initGlObjectManager();
-		initBuiltInMeshes();
-		initTextureRenderer();
 
 		glfwSetWindowSize(window, window_size.x+1, window_size.y);
         glViewport(0, 0, framebuffer_size.x, framebuffer_size.y);

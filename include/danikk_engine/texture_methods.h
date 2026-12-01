@@ -12,8 +12,6 @@ namespace danikk_engine
 
 	typedef mat2 uv_matrix;
 
-	void initTextureRenderer();
-
     void setupDefaultTextureParameters(int filter = texture_filters::nearest);
 
     void setWorldMatrix(const mat4& world);
@@ -43,5 +41,4 @@ namespace danikk_engine
 
     void bindTexture(uint handle, uint index);
 
-	void drawQuadMesh();
 }

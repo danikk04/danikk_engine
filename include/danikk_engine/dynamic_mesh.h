@@ -140,5 +140,4 @@ namespace danikk_engine
 		}
 	};
 
-	void initBuiltInMeshes();
 }

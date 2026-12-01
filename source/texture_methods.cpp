@@ -5,18 +5,9 @@
 #include <danikk_engine/texture_methods.h>
 #include <danikk_engine/internal/gl_object_manager.h>
 #include <danikk_engine/shader.h>
-#include <danikk_engine/mesh.h>
-#include <danikk_engine/dynamic_mesh.h>
 
 namespace danikk_engine
 {
-	Texture white_texture;
-
-	static constexpr uint vertices_size = sizeof(float) * 4 * 8;
-	static constexpr uint indices_size = 6 * sizeof(gl_point_index_t);
-
-	Mesh quad_mesh;
-
     void setupDefaultTextureParameters(int filter)
     {
     	if(filter == texture_filters::linear)
@@ -36,22 +27,6 @@ namespace danikk_engine
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S,  GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T,  GL_REPEAT);
     }
-
-	void initTextureRenderer()
-	{
-
-    	static const char* data =
-			"\255\255\255\255";
-
-		white_texture.handle() = internal::glGenTexture();
-		glBindTexture(GL_TEXTURE_2D, white_texture.handle());
-		setupDefaultTextureParameters(texture_filters::nearest);
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, (const void*)data);
-		glBindTexture(GL_TEXTURE_2D, 0);
-
-
-
-	}
 
     void setWorldMatrix(const mat4& world)
     {
@@ -111,16 +86,8 @@ namespace danikk_engine
 
     void bindTexture(uint handle, uint index)
     {
-    	if(handle == 0)
-    	{
-				handle = white_texture.handle();
-    	}
     	glActiveTexture(GL_TEXTURE0 + index);
     	glBindTexture(GL_TEXTURE_2D, handle);
     }
 
-	void drawQuadMesh()
-	{
-		quad_mesh.draw();
-	}
 }

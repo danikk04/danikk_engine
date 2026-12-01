@@ -34,8 +34,6 @@ namespace danikk_engine
 
 		void bind(uint32 index = 0);
 
-		void draw(const mat4& model, const mat4& uv, const vec4& color = vec4(1));
 	};
 
-	extern Texture white_texture;
 }
