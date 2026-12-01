@@ -31,26 +31,26 @@ namespace danikk_engine
 			setUVMatrix(fill_uv_matrix);
 			setDrawColor(color);
 			bindTexture(0, 0);
-			drawSpriteMesh();
+			drawQuadMesh();
 		}
 	}
 
 	void TextStyle::draw(const String& text, vec2 pos, vec2 size)
 	{
-		shader.use();
-		font.draw(text, pos, size, *this);
+		shader->use();
+		font->draw(text, pos, size, *this);
 	}
 
 	void setDefaultGUIShader(Shader& shader)
 	{
-		default_border_draw_style.shader = shader;
-		default_draw_style.shader = shader;
-		default_text_style.shader = shader;
+		default_border_draw_style.shader = &shader;
+		default_draw_style.shader = &shader;
+		default_text_style.shader = &shader;
 	}
 
 	void setDefaultFont(Font& font)
 	{
-		default_text_style.font = font;
+		default_text_style.font = &font;
 	}
 
 	void setDefaultCharSize(float height, float width)

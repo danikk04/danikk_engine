@@ -9,8 +9,6 @@ namespace danikk_engine
 		struct TextureData
 		{
 			uint handle;
-			uint16 width;
-			uint16 height;
 		};
 
 		struct ShaderData

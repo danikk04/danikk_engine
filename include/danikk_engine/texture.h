@@ -3,22 +3,19 @@
 #include <danikk_engine/danikk_engine.h>
 #include <danikk_engine/internal/asset.h>
 #include <danikk_engine/texture_methods.h>
-#include <danikk_engine/sprite.h>
 
 namespace danikk_engine
 {
 	class Texture : public internal::Asset
 	{
-	private:
-		friend class Sprite;
 	public:
 		uint& handle();
 
 		Texture() = default;
 
-		Texture(Texture& other);
+		Texture(const Texture&) = delete;
 
-		Texture(Texture&& other);
+		Texture(Texture&&) = delete;
 
 		Texture(internal::AssetContainer* container);
 
@@ -28,17 +25,11 @@ namespace danikk_engine
 
 		bool isNull();
 
-		Texture& operator=(Texture& other);
+		Texture& operator=(const Texture&) = delete;
 
-		Texture& operator=(Texture&& other);
+		Texture& operator=(Texture&&) = delete;
 
-		Sprite createSprite();
-
-		Sprite createSprite(float x, float y, float width, float height);
-
-		Sprite createSprite(uint x, uint y, uint width, uint height);
-
-		Sprite createSpriteByIndex(uint32 index, uint32 sprite_size, uint32 sprite_count_at_row);
+		void load(const char* name, int filter = texture_filters::nearest);
 
 		void bind(uint32 index = 0);
 

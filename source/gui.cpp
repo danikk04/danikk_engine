@@ -48,8 +48,12 @@ namespace danikk_engine
 		}
 		if(draw_style != NULL)
 		{
-			draw_style->shader.use();
-			sprite.draw(offset, scale, 0, draw_style->color);
+			draw_style->shader->use();
+			white_texture.bind();
+			setWorldMatrix(create_pos_matrix(offset, scale, 0));
+			setUVMatrix(fill_uv_matrix);
+			setDrawColor(draw_style->color);
+			drawQuadMesh();
 		}
 		if(border_draw_style != NULL)
 		{

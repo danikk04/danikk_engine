@@ -8,7 +8,7 @@ namespace danikk_engine
 {
 	struct DrawStyle
 	{
-		Shader shader;
+		Shader* shader = nullptr;
 		vec4 color = vec4(1);
 
 	};
@@ -24,7 +24,7 @@ namespace danikk_engine
 
 	struct TextStyle : DrawStyle
 	{
-		Font font;
+		Font* font = nullptr;
 		float absolute_char_height = 0.04f;
 		float absolute_char_width = 0.04f;
 		float char_interval = 0.00f;

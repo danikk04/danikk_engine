@@ -32,15 +32,17 @@ namespace danikk_engine
     public:
         Shader() = default;
 
-        Shader(Shader& other);
+        Shader(const Shader&) = delete;
+
+        Shader(Shader&&) = delete;
 
         void load(const char* name);
 
         Shader(internal::AssetContainer* container);
 
-        void operator=(Shader& other);
+		Shader& operator=(const Shader&) = delete;
 
-        void operator=(Shader&& other);
+		Shader& operator=(Shader&&) = delete;
 
         void use(bool force = false);
 

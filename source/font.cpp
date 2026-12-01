@@ -192,19 +192,7 @@ namespace danikk_engine
 		new (this) Asset(container);
 	}
 
-	Font::Font(Font& other) : Asset(other.container){}
-
 	Font::Font(AssetContainer* container) : Asset(container){}
-
-	void Font::operator=(Font& other)
-	{
-		new (this) Font(other);
-	}
-
-	void Font::operator=(Font&& other)
-	{
-		new (this) Font(other);
-	}
 
 	void Font::draw(const String& text, vec2 pos, vec2 size, TextStyle& style)
 	{
@@ -285,7 +273,7 @@ namespace danikk_engine
 				setUVMatrix(uv_matrix);
 				setDrawColor(style.color);
 				bindTexture(char_atlas.gl_handle, 0);
-				drawSpriteMesh();
+				drawQuadMesh();
 			}
 			line_char_counter++;
 		}

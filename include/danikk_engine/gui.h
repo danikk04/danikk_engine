@@ -54,7 +54,6 @@ namespace danikk_engine
 		/** @brief Optional custom drawing callback invoked after this element's background and border. */
 		std::function<void(vec2, vec2)> draw_callback;
 
-		Sprite sprite;
 		DrawStyle* draw_style = NULL;
 		BorderDrawStyle* border_draw_style = NULL;
 

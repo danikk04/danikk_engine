@@ -84,8 +84,6 @@ namespace danikk_engine
     	return container->shader_data.handle;
     }
 
-    Shader::Shader(Shader& other) : Asset(other.container){}
-
     Shader::Shader(AssetContainer* container) : Asset(container){}
 
     static inline const char* glShaderTypeToFileExt(uint type)
@@ -369,16 +367,6 @@ namespace danikk_engine
 
     	new (this) Asset(container);
     }
-
-    void Shader::operator=(Shader& other)
-    {
-    	new (this) Shader(other);
-    }
-
-    void Shader::operator=(Shader&& other)
-	{
-    	new (this) Shader(other);
-	}
 
     void Shader::use(bool force)
     {

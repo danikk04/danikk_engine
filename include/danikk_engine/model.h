@@ -12,6 +12,14 @@ namespace danikk_engine
 	public:
 		Model();
 
+		Model(const Model&) = delete;
+
+		Model(Model&&) = delete;
+
+		Model& operator=(const Model&) = delete;
+
+		Model& operator=(Model&&) = delete;
+
 		Model(const char* name, bool is_sinle_meshed_obj = false);
 
 		~Model();

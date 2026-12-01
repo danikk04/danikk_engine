@@ -44,5 +44,5 @@ namespace danikk_engine
 
     void bindTexture(uint handle, uint index);
 
-	void drawSpriteMesh();
+	void drawQuadMesh();
 }

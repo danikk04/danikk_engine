@@ -1,8 +1,6 @@
 #include <glad/glad.h>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include <danikk_engine/sprite.h>
-
 #include <danikk_engine/danikk_engine.h>
 #include <danikk_engine/texture.h>
 #include <danikk_engine/texture_methods.h>
@@ -21,10 +19,6 @@ namespace danikk_engine
 	{
 		return container->texture_data.handle;
 	}
-
-    Texture::Texture(Texture& other) : Asset(other.container){}
-
-    Texture::Texture(Texture&& other) : Asset(other.container){}
 
     Texture::Texture(AssetContainer* container) : Asset(container){}
 
@@ -50,7 +44,8 @@ namespace danikk_engine
 
 	void Texture::free()
 	{
-    	this->~Asset();
+		this->~Texture();
+		new (this) Texture();
 	}
 
 	bool Texture::isNull()
@@ -117,8 +112,6 @@ namespace danikk_engine
                 danikk_framework::formatLogWarning("Failed to load texture %", name);
 			}
             texture_data.handle = texture_handle;
-            texture_data.width = width;
-            texture_data.height = height;
             assets.insert(name, container);
     	}
     	else
@@ -129,18 +122,11 @@ namespace danikk_engine
     	new (this) Asset(container);
     }
 
-    Texture& Texture::operator=(Texture& other)
-    {
-    	new (this) Texture(other);
-    	return *this;
-    }
-
-    Texture& Texture::operator=(Texture&& other)
-    {
-    	this->~Asset();
-    	new (this) Texture(other);
-    	return *this;
-    }
+	void Texture::load(const char* name, int filter)
+	{
+		this->~Texture();
+		new (this) Texture(name, filter);
+	}
 
 	void Texture::bind(uint32 index)
 	{
@@ -152,53 +138,7 @@ namespace danikk_engine
     	setWorldMatrix(world);
     	setUVMatrix(uv);
     	setDrawColor(color);
-    	drawSpriteMesh();
+	    drawQuadMesh();
     }
 
-    Sprite Texture::createSprite(float x, float y, float width, float height)
-    {
-    	Sprite result;
-
-    	result.container = container;
-    	container->ref_count++;
-
-    	result.uv = create_uv_matrix(x, y, width, height);
-    	return result;
-    }
-
-    Sprite Texture::createSprite(uint x, uint y, uint width, uint height)
-    {
-    	Sprite result;
-
-    	result.container = container;
-    	container->ref_count++;
-
-    	uint texture_width = container->texture_data.width;
-    	uint texture_height = container->texture_data.height;
-
-    	result.uv = create_uv_matrix(x,y, width, height, texture_width, texture_height);
-    	return result;
-    }
-
-	Sprite Texture::createSpriteByIndex(uint32 index, uint32 sprite_size, uint32 sprite_count_at_row)
-	{
-		return createSprite(index % sprite_count_at_row, index / sprite_count_at_row, sprite_size, sprite_size);
-	}
-
-    Sprite Texture::createSprite()
-    {
-    	Sprite result;
-
-    	result.container = container;
-    	container->ref_count++;
-
-    	float uv_x_scale = 1;
-    	float uv_y_scale = 1;
-    	float uv_x_offset = 0;
-    	float uv_y_offset = 0;
-
-    	result.uv = create_uv_matrix(uv_x_offset, uv_y_offset, uv_x_scale, uv_y_scale);//uv будет во всю текстуру.
-
-    	return result;
-    }
 }

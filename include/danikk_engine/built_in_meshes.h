@@ -5,5 +5,5 @@
 
 namespace danikk_engine
 {
-	extern Mesh sprite_mesh;
+	extern Mesh quad_mesh;
 }

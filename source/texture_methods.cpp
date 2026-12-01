@@ -14,15 +14,13 @@ namespace danikk_engine
 {
 	using namespace danikk_engine::internal;
 
-	Texture white_texture;
-	Sprite white_sprite;
-
 	AssetContainer white_texture_container(asset_type::texture, "white_texture");
+	Texture white_texture(&white_texture_container);
 
 	static constexpr uint vertices_size = sizeof(float) * 4 * 8;
 	static constexpr uint indices_size = 6 * sizeof(gl_point_index_t);
 
-	Mesh sprite_mesh;
+	Mesh quad_mesh;
 
     void setupDefaultTextureParameters(int filter)
     {
@@ -50,7 +48,6 @@ namespace danikk_engine
     	static const char* data =
 			"\255\255\255\255";
 
-		white_texture = Texture(&white_texture_container);
 		white_texture.handle() = glGenTexture();
 		glBindTexture(GL_TEXTURE_2D, white_texture.handle());
 		setupDefaultTextureParameters(texture_filters::nearest);
@@ -59,7 +56,6 @@ namespace danikk_engine
 
 
 
-		white_sprite = white_texture.createSprite();
 	}
 
     void setWorldMatrix(const mat4& world)
@@ -128,8 +124,8 @@ namespace danikk_engine
     	glBindTexture(GL_TEXTURE_2D, handle);
     }
 
-	void drawSpriteMesh()
+	void drawQuadMesh()
 	{
-		sprite_mesh.draw();
+		quad_mesh.draw();
 	}
 }

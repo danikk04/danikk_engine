@@ -26,7 +26,7 @@ namespace danikk_engine
 
 	void initBuiltInMeshes()
 	{
-		DynamicMesh<DefaultVertex> dynamic_sprite_mesh = DynamicMesh<DefaultVertex>
+		DynamicMesh<DefaultVertex> dynamic_quad_mesh = DynamicMesh<DefaultVertex>
 		(
 			{
 				DefaultVertex(0.5f,  0.5f, 0.0f,	0.0f,  0.0f, 1.0f,	1.0f, 0.0f),
@@ -39,7 +39,7 @@ namespace danikk_engine
 				2, 1, 0,
 			}
 		);
-		dynamic_sprite_mesh.setDataToMesh(sprite_mesh);
+		dynamic_quad_mesh.setDataToMesh(quad_mesh);
 		DefaultVertex::setAttributes();
 	}
 }

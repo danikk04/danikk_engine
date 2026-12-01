@@ -31,7 +31,6 @@ namespace danikk_engine
     vec2 getPixelSize();
 
 	class Texture;
-	class Sprite;
 	class TextStyle;
 	class Model;
 }

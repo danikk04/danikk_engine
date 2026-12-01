@@ -39,15 +39,17 @@ namespace danikk_engine
 	public:
 		Font() = default;
 
-		void load(const char* name);
+		Font(const Font&) = delete;
 
-		Font(Font& other);
+		Font(Font&&) = delete;
+
+		void load(const char* name);
 
 		Font(internal::AssetContainer* container);
 
-        void operator=(Font& other);
+		Font& operator=(const Font&) = delete;
 
-        void operator=(Font&& other);
+		Font& operator=(Font&&) = delete;
 
 		void draw(const String& text, vec2 pos, vec2 size, TextStyle& style);
 

@@ -34,7 +34,6 @@
 #include <danikk_engine/internal/glexec.h>
 #include <danikk_engine/internal/error.h>
 #include <danikk_engine/font.h>
-#include <danikk_engine/sprite.h>
 #include <danikk_engine/gui.h>
 #include <danikk_engine/dynamic_mesh.h>
 #include <danikk_engine/internal/asset.h>
