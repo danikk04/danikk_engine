@@ -10,4 +10,9 @@ namespace stb
 	{
 		return stbi_load_from_memory(buffer, len, x, y, channels_in_file, desired_channels);
 	}
+
+	void image_free(void* image)
+	{
+		stbi_image_free(image);
+	}
 }

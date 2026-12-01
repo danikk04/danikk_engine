@@ -28,6 +28,28 @@ namespace danikk_engine
 	static font_color atlas_buffer[FontData::atlas_size];
 	static constexpr bool draw_atlas = false;
 
+	/** @brief Releases a decoded PNG after every atlas containing its glyph range exists. */
+	static void releaseRasterizedPageIfReady(FontData& data, FontData::rasterized_page& page)
+	{
+		if(page.atlas.size() == uvec2(0, 0) || page.char_code_range.y <= page.char_code_range.x)
+		{
+			return;
+		}
+
+		const uint32 first_atlas_index = page.char_code_range.x / FontData::char_atlas_count;
+		const uint32 last_atlas_index = (page.char_code_range.y - 1) / FontData::char_atlas_count;
+		for(uint32 atlas_index = first_atlas_index; atlas_index <= last_atlas_index; ++atlas_index)
+		{
+			if(atlas_index >= data.char_atlases.size() || data.char_atlases[atlas_index].gl_handle == 0)
+			{
+				return;
+			}
+		}
+
+		stb::image_free(&page.atlas.at(0, 0));
+		page.atlas = FixedRefMatrix<uint8>();
+	}
+
 	/** @brief Builds and returns the cached GPU atlas containing a block of character codes. */
 	static FontData::CharAtlas& getCharacterAtlas(FontData& data, uint32 atlas_index)
 	{
@@ -79,6 +101,10 @@ namespace danikk_engine
 		setupDefaultTextureParameters();
 		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, FontData::atlas_axis_size, FontData::atlas_axis_size,
 			0, GL_RGBA, GL_UNSIGNED_BYTE, atlas_buffer);
+		for(FontData::rasterized_page& page : data.rasterized_pages)
+		{
+			releaseRasterizedPageIfReady(data, page);
+		}
 		return char_atlas;
 	}
 
