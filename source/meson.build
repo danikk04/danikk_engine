@@ -11,7 +11,6 @@ danikk_engine_source = files(
     'profiler.cpp',
     'render_statistics.cpp',
     'shader.cpp',
-    'texture_methods.cpp',
     'texture.cpp',
     'matrix.cpp',
     'stb.cpp'

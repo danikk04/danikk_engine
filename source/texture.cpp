@@ -1,9 +1,6 @@
 #include <glad/glad.h>
-#include <glm/gtc/matrix_transform.hpp>
-
 #include <danikk_engine/danikk_engine.h>
 #include <danikk_engine/texture.h>
-#include <danikk_engine/texture_methods.h>
 
 #include <danikk_engine/internal/stb.h>
 #include <danikk_engine/internal/data_manager.h>
@@ -19,29 +16,9 @@ namespace danikk_engine
 		return texture_handle;
 	}
 
-    Texture::Texture(const char* name, int filter)
+    Texture::Texture(const char* name)
     {
-        load(name, filter);
-    }
-
-    static inline uint generateErrorTexture()
-    {
-    	uint texture_handle;
-
-    	static const char* data =
-			"\255\0\255\255"
-			"\255\255\255\255"
-			"\255\0\255\255"
-			"\255\255\255\255";
-
-    	glexec
-		(
-        	texture_handle = glGenTexture();
-    		glBindTexture(GL_TEXTURE_2D, texture_handle);
-    		setupDefaultTextureParameters();
-    		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 2, 2, 0, GL_RGBA, GL_UNSIGNED_BYTE, (const void*)data);
-		)
-		return texture_handle;
+        load(name);
     }
 
 	void Texture::free()
@@ -61,7 +38,7 @@ namespace danikk_engine
 		return texture_handle == 0;
 	}
 
-    void Texture::load(const char* name, int filter)
+    void Texture::load(const char* name)
     {
         free();
 
@@ -88,25 +65,24 @@ namespace danikk_engine
 				(
 					texture_handle = glGenTexture();
 					glBindTexture(GL_TEXTURE_2D, texture_handle);
-					setupDefaultTextureParameters(filter);
+					glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+					glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+					glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+					glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 					glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, format, GL_UNSIGNED_BYTE, data);
-					if(filter == texture_filters::linear)
-					{
-						glGenerateMipmap(GL_TEXTURE_2D);
-					}
 					glBindTexture(GL_TEXTURE_2D, 0);
 				)
 			}
 			else
 			{
-				texture_handle = generateErrorTexture();
+				texture_handle = 0;
 				danikk_framework::formatLogWarning("Mismatch color channels for texture \"%\"", name);
 			}
 			::free(data);
 		}
 		else
 		{
-			texture_handle = generateErrorTexture();
+			texture_handle = 0;
 			danikk_framework::formatLogWarning("Failed to load texture %", name);
 		}
 		this->texture_handle = texture_handle;
@@ -114,6 +90,7 @@ namespace danikk_engine
 
 	void Texture::bind(uint32 index)
 	{
-		bindTexture(texture_handle, index);
+		glActiveTexture(GL_TEXTURE0 + index);
+		glBindTexture(GL_TEXTURE_2D, texture_handle);
 	}
 }

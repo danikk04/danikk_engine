@@ -14,7 +14,6 @@
 
 #include <danikk_engine/internal/data_manager.h>
 #include <danikk_engine/internal/gl_object_manager.h>
-#include <danikk_engine/texture_methods.h>
 #include <danikk_engine/internal/glexec.h>
 #include <danikk_engine/internal/error.h>
 

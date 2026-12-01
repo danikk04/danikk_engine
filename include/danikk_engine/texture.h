@@ -1,7 +1,6 @@
 #pragma once
 
 #include <danikk_engine/danikk_engine.h>
-#include <danikk_engine/texture_methods.h>
 
 namespace danikk_engine
 {
@@ -20,7 +19,7 @@ namespace danikk_engine
 
 		~Texture();
 
-		Texture(const char* name, int filter = texture_filters::nearest);
+		Texture(const char* name);
 
 		void free();
 
@@ -30,7 +29,7 @@ namespace danikk_engine
 
 		Texture& operator=(Texture&&) = delete;
 
-		void load(const char* name, int filter = texture_filters::nearest);
+		void load(const char* name);
 
 		void bind(uint32 index = 0);
 
