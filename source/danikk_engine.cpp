@@ -470,7 +470,6 @@ namespace danikk_engine
 			profiler::beginFrame();
 			mouse_scroll_delta = 0.0f;
 			profileFramePhase("glfwPollEvents", glfwPollEvents);
-			glUniform1f(shader_layout_locations::time_factor, game_time);
 			profileFramePhase("glClear", clearFrameBuffers);
 			beginRenderStatisticsFrame();
 			danikk_engine_game::frame();
@@ -480,7 +479,6 @@ namespace danikk_engine
 
 			profileFramePhase("glfwSwapBuffers", presentFrame);
 			fps_counter.check();
-			glUniform1f(shader_layout_locations::time_factor, sin(game_time));
 			if(gl_thing_execute_requied)
 			{
 				profileFramePhase("danikk_engine::serviceGraphicsWork", gl_thing);
@@ -504,7 +502,6 @@ DECLARE_MAIN
 	baseInit();
 	pre_begin();
 	initDataManager();
-	initShaderCompiler();
 	initGraphics();
 	begin();
 	mainLoop();

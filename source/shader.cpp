@@ -16,69 +16,6 @@ namespace danikk_engine
 
     static constexpr const char* shader_layout = "#version 460 core\n";
 
-    struct VirtualIncludeFile
-    {
-    	String name;
-    	String data;
-    };
-
-    VirtualIncludeFile virtual_include_files[4];
-
-	namespace internal
-	{
-		void initShaderCompiler()
-		{
-			index_t i = 0;
-			virtual_include_files[i].name = "vert.glslh";
-			virtual_include_files[i].data = formatCreate(
-				"layout(location = %) in vec3 vertex_pos;"
-				"layout(location = %) in vec3 vertex_normal;"
-				"layout(location = %) in vec2 vertex_uv;"
-				"out vec3 frag_normal;"
-				"out vec2 frag_uv;",
-				shader_layout_locations::vertex_pos,
-				shader_layout_locations::vertex_normal,
-				shader_layout_locations::vertex_uv);
-			i++;
-			virtual_include_files[i].name = "frag.glslh";
-			virtual_include_files[i].data = formatCreate(
-				"in vec3 frag_normal;"
-				"in vec2 frag_uv;"
-				"out vec4 out_color;");
-			i++;
-			virtual_include_files[i].name = "uniforms.glslh";
-			virtual_include_files[i].data = formatCreate(
-				"uniform layout(location = %) mat4 world;"
-				"uniform layout(location = %) mat4 view;"
-				"uniform layout(location = %) mat4 projection;"
-				"uniform layout(location = %) mat2 uv;"
-				"uniform layout(location = %) vec4 color;"
-				"uniform layout(location = %) float time_factor;"
-				"uniform sampler2D diffuse_texture;",
-				shader_layout_locations::world,
-				shader_layout_locations::view,
-				shader_layout_locations::projection,
-				shader_layout_locations::uv,
-				shader_layout_locations::color,
-				shader_layout_locations::time_factor);
-			i++;
-			virtual_include_files[i].name = "2d.glslh";
-			virtual_include_files[i].data =
-				"vec2 apply_uv(mat2 uv, vec2 vector)"
-				"{"
-				"return vec2(vector.x * uv[0].x + uv[1].x, vector.y * uv[0].y + uv[1].y);"
-				"}"
-				"vec4 apply_pos(mat4 pos, vec3 vector)"
-				"{"
-				"return vec4("
-				"vector.x * pos[0].x - (1 - pos[0].x) * 0.5 + pos[1].x, "
-				"vector.y * pos[0].y - (1 - pos[0].y) * 0.5 + pos[1].y, 0, 0.5);"
-				"}";
-			i++;
-;
-		}
-	}
-
     uint32 Shader::handle() const
     {
 		return program_handle;
@@ -228,35 +165,14 @@ namespace danikk_engine
 			}
 
 			const String name(line.data() + argument + 1, closing - argument - 1);
-			String include_path;
-			String included_source;
-			if(opening == '<')
+			String include_path = resolveShaderInclude(path, name);
+			String asset_path("shaders/");
+			asset_path << include_path;
+			if(!loadAssetToBuffer(asset_path.c_string()))
 			{
-				for(const VirtualIncludeFile& file : virtual_include_files)
-				{
-					if(file.name == name)
-					{
-						include_path = file.name;
-						included_source = file.data;
-						break;
-					}
-				}
-				if(include_path.empty())
-				{
-					formatFatalError("Unknown built-in shader include % in % at line %", name, path, line_number);
-				}
+				formatFatalError("Cannot load shader include % in % at line %", include_path, path, line_number);
 			}
-			else
-			{
-				include_path = resolveShaderInclude(path, name);
-				String asset_path("shaders/");
-				asset_path << include_path;
-				if(!loadAssetToBuffer(asset_path.c_string()))
-				{
-					formatFatalError("Cannot load shader include % in % at line %", include_path, path, line_number);
-				}
-				included_source = String(asset_load_buffer.data(), asset_load_buffer.size());
-			}
+			String included_source(asset_load_buffer.data(), asset_load_buffer.size());
 			const uint include_id = static_cast<uint>(source_paths.size());
 			source_paths.push(include_path);
 			output.append(line.data(), token);
