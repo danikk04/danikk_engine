@@ -2,7 +2,7 @@
 
 #include <danikk_engine/danikk_engine.h>
 #include <danikk_engine/shader.h>
-#include <danikk_engine/internal/asset.h>
+#include <danikk_engine/internal/font.h>
 #include <danikk_engine/color.h>
 #include <danikk_engine/dynamic_mesh.h>
 
@@ -34,8 +34,10 @@ namespace danikk_engine
 		DynamicArray<FontMeshBatch>& getBatches() { return batches; }
 	};
 
-	class Font : private internal::Asset
+	class Font
 	{
+		/** @brief Font metadata, rasterized pages, and lazily created glyph atlases owned by this font. */
+		internal::FontData data;
 	public:
 		Font() = default;
 
@@ -45,7 +47,7 @@ namespace danikk_engine
 
 		void load(const char* name);
 
-		Font(internal::AssetContainer* container);
+		~Font();
 
 		Font& operator=(const Font&) = delete;
 

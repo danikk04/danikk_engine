@@ -13,12 +13,7 @@
 #include <danikk_framework/format.h>
 
 #include <danikk_engine/internal/data_manager.h>
-#include <danikk_engine/shader.h>
-#include <danikk_engine/texture.h>
-#include <danikk_engine/font.h>
-
 #include <danikk_engine/internal/gl_object_manager.h>
-#include <danikk_engine/internal/asset.h>
 #include <danikk_engine/internal/font.h>
 #include <danikk_engine/texture_methods.h>
 #include <danikk_engine/internal/glexec.h>
@@ -40,7 +35,6 @@ namespace danikk_engine
 	{
 		MemoryBuffer asset_load_buffer;
 		String localpath_buffer;
-		danikk_framework::DynamicDictionary<String, AssetContainer*> assets;
 
 		void initDataManager()
 		{

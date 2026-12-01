@@ -32,5 +32,4 @@ namespace danikk_engine
 
 	class Texture;
 	class TextStyle;
-	class Model;
 }

@@ -79,12 +79,24 @@ namespace danikk_engine
 		}
 	}
 
-    size_t Shader::handle()
+    uint32 Shader::handle() const
     {
-    	return container->shader_data.handle;
+		return program_handle;
     }
 
-    Shader::Shader(AssetContainer* container) : Asset(container){}
+    Shader::~Shader()
+    {
+		if(program_handle != 0)
+		{
+			if(last_shader == program_handle)
+			{
+				last_shader = 0;
+			}
+			const uint32 released_program = program_handle;
+			glexec(glDeleteProgram(released_program);)
+			program_handle = 0;
+		}
+    }
 
     static inline const char* glShaderTypeToFileExt(uint type)
     {
@@ -304,68 +316,59 @@ namespace danikk_engine
 
     void Shader::load(const char* name)
     {
-    	AssetContainer** container_ptr = assets.get(name);
-    	AssetContainer* container;
-
-    	formatLogInfo("Loading shader: %", name);
-
-    	if(container_ptr == NULL)
-    	{
-        	int vertexShader;
-        	int fragmentShader;
-        	int program;
-
-			if(!loadDataToBuffer("shaders", name, "vert", true))
+		if(program_handle != 0)
+		{
+			if(last_shader == program_handle)
 			{
-				formatFatalError("Cant load shader file  %.%\n", name, "vert");
+				last_shader = 0;
 			}
+			const uint32 released_program = program_handle;
+			glexec(glDeleteProgram(released_program);)
+			program_handle = 0;
+		}
+		formatLogInfo("Loading shader: %", name);
 
-            vertexShader = compileShader(name, GL_VERTEX_SHADER);
+		if(!loadDataToBuffer("shaders", name, "vert", true))
+		{
+			formatFatalError("Cant load shader file  %.%\n", name, "vert");
+		}
+		const uint32 vertex_shader = compileShader(name, GL_VERTEX_SHADER);
 
-			if(!loadDataToBuffer("shaders", name, "frag", true))
-			{
-				formatFatalError("Cant load shader file  %.%\n", name, "frag");
-			}
+		if(!loadDataToBuffer("shaders", name, "frag", true))
+		{
+			glexec(glDeleteShader(vertex_shader);)
+			formatFatalError("Cant load shader file  %.%\n", name, "frag");
+		}
+		const uint32 fragment_shader = compileShader(name, GL_FRAGMENT_SHADER);
 
-            fragmentShader = compileShader(name, GL_FRAGMENT_SHADER);
+		uint32 program = 0;
+		int success = 0;
+		char info_log[GL_LOG_SIZE];
+		glexec
+		(
+			program = glCreateProgram();
+			glAttachShader(program, vertex_shader);
+			glAttachShader(program, fragment_shader);
+			glLinkProgram(program);
+			glGetProgramiv(program, GL_LINK_STATUS, &success);
+			glDetachShader(program, vertex_shader);
+			glDetachShader(program, fragment_shader);
+			glDeleteShader(vertex_shader);
+			glDeleteShader(fragment_shader);
+		)
 
-            int success;
-            char infoLog[GL_LOG_SIZE];
+		if(!success)
+		{
+			glexec
+			(
+				glGetProgramInfoLog(program, GL_LOG_SIZE, NULL, info_log);
+				glDeleteProgram(program);
+			)
+			formatLogFatal("log:%", info_log);
+			formatFatalError("Cant link shader  %\n", name);
+		}
 
-            glexec
-        	(
-                program = glCreateProgram();
-                glAttachShader(program, vertexShader);
-                glAttachShader(program, fragmentShader);
-                glLinkProgram(program);
-                glGetProgramiv(program, GL_LINK_STATUS, &success);
-            	glDetachShader(program, vertexShader);
-            	glDetachShader(program, fragmentShader);
-                glDeleteShader(vertexShader);
-                glDeleteShader(fragmentShader);
-            )
-
-            if (!success)
-            {
-                glexec
-            	(
-            		glGetProgramInfoLog(program, GL_LOG_SIZE, NULL, infoLog);
-                )
-                formatLogFatal("log:%", infoLog);
-				formatFatalError("Cant link shader  %\n", name);
-            }
-
-    		container = new (structalloc<AssetContainer>()) AssetContainer(asset_type::texture, name);
-            container->shader_data.handle = program;
-        	assets.insert(name, container);
-    	}
-    	else
-    	{
-    		container = *container_ptr;
-        	container->ref_count++;
-    	}
-
-    	new (this) Asset(container);
+		program_handle = program;
     }
 
     void Shader::use(bool force)

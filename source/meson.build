@@ -1,5 +1,4 @@
 danikk_engine_source = files(
-    'asset.cpp',
     'danikk_engine.cpp',
     'data_manager.cpp',
     'error.cpp',
@@ -12,7 +11,6 @@ danikk_engine_source = files(
     'key_bind.cpp',
     'dynamic_mesh.cpp',
     'mesh.cpp',
-    'model.cpp',
     'profiler.cpp',
     'render_statistics.cpp',
     'shader.cpp',

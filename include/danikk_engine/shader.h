@@ -1,7 +1,6 @@
 #pragma once
 
 #include <danikk_engine/danikk_engine.h>
-#include <danikk_engine/internal/asset.h>
 
 namespace danikk_engine
 {
@@ -25,20 +24,21 @@ namespace danikk_engine
 		void initShaderCompiler();
 	}
 
-    class Shader : private internal::Asset
+    class Shader
     {
+        /** @brief Linked OpenGL program owned by this instance, or zero when unloaded. */
+        uint32 program_handle = 0;
     private:
-    	size_t handle();
+		uint32 handle() const;
     public:
         Shader() = default;
+		~Shader();
 
         Shader(const Shader&) = delete;
 
         Shader(Shader&&) = delete;
 
         void load(const char* name);
-
-        Shader(internal::AssetContainer* container);
 
 		Shader& operator=(const Shader&) = delete;
 

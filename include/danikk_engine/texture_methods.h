@@ -1,7 +1,6 @@
 #pragma once
 
 #include <danikk_engine/danikk_engine.h>
-#include <danikk_engine/internal/asset.h>
 
 namespace danikk_engine
 {

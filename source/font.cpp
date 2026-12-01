@@ -9,6 +9,7 @@
 #include <danikk_engine/internal/stb.h>
 #include <danikk_engine/texture_methods.h>
 #include <danikk_engine/internal/gl_object_manager.h>
+#include <danikk_engine/internal/glexec.h>
 #include <danikk_engine/matrix/pos.h>
 #include <danikk_engine/matrix/uv.h>
 #include <danikk_framework/matrix.h>
@@ -27,6 +28,33 @@ namespace danikk_engine
 
 	static font_color atlas_buffer[FontData::atlas_size];
 	static constexpr bool draw_atlas = false;
+
+	static void releaseAtlasTexture(uint32 texture_handle)
+	{
+		glexec(glDeletetexture(texture_handle);)
+	}
+
+	static void releaseFontData(FontData& data)
+	{
+		for(FontData::rasterized_page& page : data.rasterized_pages)
+		{
+			if(page.atlas.size() != uvec2(0, 0))
+			{
+				stb::image_free(&page.atlas.at(0, 0));
+				page.atlas = FixedRefMatrix<uint8>();
+			}
+		}
+		for(FontData::CharAtlas& atlas : data.char_atlases)
+		{
+			if(atlas.gl_handle != 0)
+			{
+				releaseAtlasTexture(atlas.gl_handle);
+				atlas.gl_handle = 0;
+			}
+		}
+		data.rasterized_pages.clear();
+		data.char_atlases.clear();
+	}
 
 	/** @brief Releases a decoded PNG after every atlas containing its glyph range exists. */
 	static void releaseRasterizedPageIfReady(FontData& data, FontData::rasterized_page& page)
@@ -119,80 +147,70 @@ namespace danikk_engine
 
 	void Font::load(const char* name)
 	{
-		AssetContainer** container_ptr = assets.get(name);
-		if(container_ptr == NULL)
+		releaseFontData(data);
+		DynamicArray<FontData::rasterized_page>& pages = data.rasterized_pages;
+
+		loadDataToBuffer("fonts", name, "rfmd", true);
+		DynamicInlineStringDictionary<uint16> font_settings;
+		asset_load_buffer.reserve(1);
+		asset_load_buffer.write("\0", 1);
+		inlineParseConfig(font_settings, (char*)asset_load_buffer.data());
+
+		String pages_str = font_settings.get<String>("default.pages");
+		DynamicArray<String> page_names = splitStringToArray(pages_str, ';');
+		for(const String& page_name : page_names)
 		{
-			container = new (structalloc<AssetContainer>()) AssetContainer(asset_type::font, name);
-			container->font_ptr = new (structalloc<FontData>()) FontData();
-			DynamicArray<FontData::rasterized_page>& pages = container->font_ptr->rasterized_pages;
+			FontData::rasterized_page& page = pages.pushCtor();
+			String page_key;
 
-			loadDataToBuffer("fonts", name, "rfmd", true);
-			DynamicInlineStringDictionary<uint16> font_settings;
-			asset_load_buffer.reserve(1);
-			asset_load_buffer.write("\0", 1);
-			inlineParseConfig(font_settings, (char*)asset_load_buffer.data());
+			format(page_key, "%.start_offset", page_name);
+			page_key = font_settings.get<String>(page_key);
+			page.start_offset = danikk_framework::ivec2_from_string(page_key, ' ');
 
-			String pages_str = font_settings.get<String>("default.pages");
-			DynamicArray<String> page_names = splitStringToArray(pages_str, ';');
-			for(const String& page_name : page_names)
+			format(page_key, "%.char_code_range", page_name);
+			page_key = font_settings.get<String>(page_key);
+			page.char_code_range = danikk_framework::ivec2_from_string(page_key, ' ');
+
+			format(page_key, "%.char_size", page_name);
+			page_key = font_settings.get<String>(page_key);
+			page.char_size = danikk_framework::ivec2_from_string(page_key, ' ');
+
+			format(page_key, "%.char_offset", page_name);
+			page_key = font_settings.get<String>(page_key);
+			page.char_offset = danikk_framework::ivec2_from_string(page_key, ' ');
+
+			format(page_key, "%.margin", page_name);
+			page_key = font_settings.get<String>(page_key);
+			if(page_key.contains('%'))
 			{
-				FontData::rasterized_page& page = pages.pushCtor();
-				String page_key;
-
-				format(page_key, "%.start_offset", page_name);
-				page_key = font_settings.get<String>(page_key);
-				page.start_offset = danikk_framework::ivec2_from_string(page_key, ' ');
-
-				format(page_key, "%.char_code_range", page_name);
-				page_key = font_settings.get<String>(page_key);
-				page.char_code_range = danikk_framework::ivec2_from_string(page_key, ' ');
-
-				format(page_key, "%.char_size", page_name);
-				page_key = font_settings.get<String>(page_key);
-				page.char_size = danikk_framework::ivec2_from_string(page_key, ' ');
-
-				format(page_key, "%.char_offset", page_name);
-				page_key = font_settings.get<String>(page_key);
-				page.char_offset = danikk_framework::ivec2_from_string(page_key, ' ');
-
-				format(page_key, "%.margin", page_name);
-				page_key = font_settings.get<String>(page_key);
-				if(page_key.contains('%'))
-				{
-					page_key.cutChars('%');
-					float margin_ratio = parseNumber<float>(page_key) * 0.01f;
-					page.margin = (ivec2)((vec2)page.char_size * margin_ratio);
-				}
-				else
-				{
-					page.margin = danikk_framework::ivec2_from_string(page_key, ' ');
-				}
-
-				format(page_key, "%.row_char_count", page_name);
-				page.row_char_count = font_settings.get<int>(page_key);
-
-				int channels = 0;
-				int width = 0;
-				int height = 0;
-				loadDataToBuffer("fonts", name, page_name.c_string(), "png", true);
-				char* atlas_data = (char*)stb::load_from_memory(
-					(uint8*)asset_load_buffer.data(), asset_load_buffer.size(), &width, &height, &channels, 0);
-				assert(channels == 1);
-				page.atlas = FixedRefMatrix<uint8>((uint8*)atlas_data, width, height);
-				assert(page.atlas.size() != uvec2(0, 0));
+				page_key.cutChars('%');
+				const float margin_ratio = parseNumber<float>(page_key) * 0.01f;
+				page.margin = (ivec2)((vec2)page.char_size * margin_ratio);
+			}
+			else
+			{
+				page.margin = danikk_framework::ivec2_from_string(page_key, ' ');
 			}
 
-			assets.insert(name, container);
-		}
-		else
-		{
-			container = *container_ptr;
-		}
+			format(page_key, "%.row_char_count", page_name);
+			page.row_char_count = font_settings.get<int>(page_key);
 
-		new (this) Asset(container);
+			int channels = 0;
+			int width = 0;
+			int height = 0;
+			loadDataToBuffer("fonts", name, page_name.c_string(), "png", true);
+			char* atlas_data = (char*)stb::load_from_memory(
+				(uint8*)asset_load_buffer.data(), asset_load_buffer.size(), &width, &height, &channels, 0);
+			assert(channels == 1);
+			page.atlas = FixedRefMatrix<uint8>((uint8*)atlas_data, width, height);
+			assert(page.atlas.size() != uvec2(0, 0));
+		}
 	}
 
-	Font::Font(AssetContainer* container) : Asset(container){}
+	Font::~Font()
+	{
+		releaseFontData(data);
+	}
 
 	void Font::draw(const String& text, vec2 pos, vec2 size, TextStyle& style)
 	{
@@ -218,7 +236,7 @@ namespace danikk_engine
 
 	void Font::draw(Array<uint32, 2048>& chars, vec2 pos, vec2 size, TextStyle& style)
 	{
-		FontData& data = *container->font_ptr;
+		FontData& data = this->data;
 		const vec2 char_size(style.absolute_char_width, style.absolute_char_height);
 		vec2 draw_start;
 		switch(style.anchor)
@@ -289,7 +307,7 @@ namespace danikk_engine
 	void Font::append3DText(FontMesh& mesh, const String& text, const vec3& center,
 		const vec3& right_axis, const vec3& up_axis, const vec2& glyph_size, float char_spacing)
 	{
-		FontData& data = *container->font_ptr;
+		FontData& data = this->data;
 		Array<uint32, 2048> characters;
 		const char* current = text.data();
 		const char* end = current + text.size();

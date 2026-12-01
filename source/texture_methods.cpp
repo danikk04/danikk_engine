@@ -8,14 +8,9 @@
 #include <danikk_engine/mesh.h>
 #include <danikk_engine/dynamic_mesh.h>
 
-#include <danikk_framework/memory.h>
-
 namespace danikk_engine
 {
-	using namespace danikk_engine::internal;
-
-	AssetContainer white_texture_container(asset_type::texture, "white_texture");
-	Texture white_texture(&white_texture_container);
+	Texture white_texture;
 
 	static constexpr uint vertices_size = sizeof(float) * 4 * 8;
 	static constexpr uint indices_size = 6 * sizeof(gl_point_index_t);
@@ -48,7 +43,7 @@ namespace danikk_engine
     	static const char* data =
 			"\255\255\255\255";
 
-		white_texture.handle() = glGenTexture();
+		white_texture.handle() = internal::glGenTexture();
 		glBindTexture(GL_TEXTURE_2D, white_texture.handle());
 		setupDefaultTextureParameters(texture_filters::nearest);
 		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, (const void*)data);
@@ -118,7 +113,7 @@ namespace danikk_engine
     {
     	if(handle == 0)
     	{
-    		handle = white_texture.container->texture_data.handle;
+				handle = white_texture.handle();
     	}
     	glActiveTexture(GL_TEXTURE0 + index);
     	glBindTexture(GL_TEXTURE_2D, handle);

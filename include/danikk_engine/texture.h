@@ -1,13 +1,14 @@
 #pragma once
 
 #include <danikk_engine/danikk_engine.h>
-#include <danikk_engine/internal/asset.h>
 #include <danikk_engine/texture_methods.h>
 
 namespace danikk_engine
 {
-	class Texture : public internal::Asset
+	class Texture
 	{
+		/** @brief OpenGL texture object owned by this instance, or zero when unloaded. */
+		uint texture_handle = 0;
 	public:
 		uint& handle();
 
@@ -17,7 +18,7 @@ namespace danikk_engine
 
 		Texture(Texture&&) = delete;
 
-		Texture(internal::AssetContainer* container);
+		~Texture();
 
 		Texture(const char* name, int filter = texture_filters::nearest);
 

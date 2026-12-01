@@ -17,10 +17,13 @@ namespace danikk_engine
 
 	uint& Texture::handle()
 	{
-		return container->texture_data.handle;
+		return texture_handle;
 	}
 
-    Texture::Texture(AssetContainer* container) : Asset(container){}
+    Texture::Texture(const char* name, int filter)
+    {
+        load(name, filter);
+    }
 
     static inline uint generateErrorTexture()
     {
@@ -44,93 +47,75 @@ namespace danikk_engine
 
 	void Texture::free()
 	{
-		this->~Texture();
-		new (this) Texture();
+		if(texture_handle != 0)
+		{
+			const uint released_handle = texture_handle;
+			glexec(glDeletetexture(released_handle);)
+			texture_handle = 0;
+		}
 	}
+
+	Texture::~Texture() { free(); }
 
 	bool Texture::isNull()
 	{
-		return container == NULL;
+		return texture_handle == 0;
 	}
 
-    Texture::Texture(const char* name, int filter)
+    void Texture::load(const char* name, int filter)
     {
-    	AssetContainer** container_ptr = assets.get(name);
-    	AssetContainer* container;
+        free();
 
-    	if(container_ptr == NULL)
-    	{
-            container = new (structalloc<AssetContainer>()) AssetContainer(asset_type::texture, name);
-            TextureData& texture_data = container->texture_data;
-
-            uint texture_handle;
-    		int width = 0;
-    		int height = 0;
-            int channels = 0;
-            int format = 0;
-
-            if(loadDataToBuffer("textures", name, "png", false))
-            {
-                char* data = (char*)stb::load_from_memory((uint8*)asset_load_buffer.data(),
-                	asset_load_buffer.size(), &width, &height, &channels, 0);
-
-            	if(channels >= 3 && channels <= 4)
-				{
-                	if(channels == 3)
-                	{
-                		format = GL_RGB;
-                	}
-                	else if(channels == 4)
-                	{
-                		format = GL_RGBA;
-                	}
-
-                    glexec
-            		(
-            			texture_handle = glGenTexture();
-            			glBindTexture(GL_TEXTURE_2D, texture_handle);
-            			setupDefaultTextureParameters(filter);
-            			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, format, GL_UNSIGNED_BYTE, data);
-						if(filter == texture_filters::linear)
-						{
-							glGenerateMipmap(GL_TEXTURE_2D);
-						}
-            			glBindTexture(GL_TEXTURE_2D, 0);
-            		)
-				}
-            	else
-            	{
-            		texture_handle = generateErrorTexture();
-            		danikk_framework::formatLogWarning("Mismatch color channels for texture \"%\"", name);
-            	}
-
-                ::free(data);
-            }
-            else
+		uint texture_handle = 0;
+		int width = 0;
+		int height = 0;
+		int channels = 0;
+		int format = 0;
+		if(loadDataToBuffer("textures", name, "png", false))
+		{
+			char* data = (char*)stb::load_from_memory((uint8*)asset_load_buffer.data(),
+				asset_load_buffer.size(), &width, &height, &channels, 0);
+			if(channels >= 3 && channels <= 4)
 			{
-                texture_handle = generateErrorTexture();
-                danikk_framework::formatLogWarning("Failed to load texture %", name);
+				if(channels == 3)
+				{
+					format = GL_RGB;
+				}
+				else if(channels == 4)
+				{
+					format = GL_RGBA;
+				}
+				glexec
+				(
+					texture_handle = glGenTexture();
+					glBindTexture(GL_TEXTURE_2D, texture_handle);
+					setupDefaultTextureParameters(filter);
+					glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, format, GL_UNSIGNED_BYTE, data);
+					if(filter == texture_filters::linear)
+					{
+						glGenerateMipmap(GL_TEXTURE_2D);
+					}
+					glBindTexture(GL_TEXTURE_2D, 0);
+				)
 			}
-            texture_data.handle = texture_handle;
-            assets.insert(name, container);
-    	}
-    	else
-    	{
-    		container = *container_ptr;
-    	}
-
-    	new (this) Asset(container);
-    }
-
-	void Texture::load(const char* name, int filter)
-	{
-		this->~Texture();
-		new (this) Texture(name, filter);
+			else
+			{
+				texture_handle = generateErrorTexture();
+				danikk_framework::formatLogWarning("Mismatch color channels for texture \"%\"", name);
+			}
+			::free(data);
+		}
+		else
+		{
+			texture_handle = generateErrorTexture();
+			danikk_framework::formatLogWarning("Failed to load texture %", name);
+		}
+		this->texture_handle = texture_handle;
 	}
 
 	void Texture::bind(uint32 index)
 	{
-		bindTexture(this->container->texture_data.handle, 0);
+		bindTexture(texture_handle, index);
 	}
 
     void Texture::draw(const mat4& world, const mat4& uv, const vec4& color)

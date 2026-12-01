@@ -36,7 +36,6 @@
 #include <danikk_engine/font.h>
 #include <danikk_engine/gui.h>
 #include <danikk_engine/dynamic_mesh.h>
-#include <danikk_engine/internal/asset.h>
 
 #include <GL/gl.h>
 
@@ -550,7 +549,6 @@ DECLARE_MAIN
 {
 	baseInit();
 	pre_begin();
-	initAssetTypes();
 	initDataManager();
 	initShaderCompiler();
 	initGraphics();
