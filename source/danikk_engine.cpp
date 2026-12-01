@@ -33,9 +33,8 @@
 #include <danikk_engine/internal/gl_object_manager.h>
 #include <danikk_engine/internal/glexec.h>
 #include <danikk_engine/internal/error.h>
-#include <danikk_engine/font.h>
-#include <danikk_engine/gui.h>
 #include <danikk_engine/dynamic_mesh.h>
+#include <danikk_engine/shader.h>
 
 #include <GL/gl.h>
 
@@ -142,26 +141,6 @@ namespace danikk_engine
 		return mouse_scroll_delta;
 	}
 
-    /**
-     * @brief Recalculates normalized GUI rectangles after a window or framebuffer resize.
-     * @param element Root element whose descendants are updated before another input event.
-     */
-    static void recalculateGuiLayout(GUIElement& element)
-    {
-        if(element.parent != nullptr)
-        {
-            element.absolute_size = element.parent->absolute_size * element.relative_size
-                + getPixelSize() * element.pixel_size;
-            element.absolute_pos = element.parent->absolute_pos
-                + applyAnchor(element.pos, element.absolute_size, element.parent->absolute_size, element.anchor);
-        }
-        element.flags.set(GUIElementFlags::absolute_recalc, false);
-        for(GUIElement* child : element.childs)
-        {
-            recalculateGuiLayout(*child);
-        }
-    }
-
     static void updateCursorPosition(GLFWwindow* window, double x, double y)
     {
         int32 width = 0;
@@ -187,7 +166,6 @@ namespace danikk_engine
         updateCursorPosition(window, cursor_x, cursor_y);
         last_cursor_pos = cursor_pos;
         cursor_delta = vec2(0.0f);
-        recalculateGuiLayout(gui_root);
     }
 
     void mouseButtonCallback(GLFWwindow* window, int button, int action, int mods)
@@ -205,13 +183,6 @@ namespace danikk_engine
     	else if (action == GLFW_PRESS)
     	{
     		currentMouseButton->state = true;
-    	}
-    	if(button == mouse_buttons::left)
-    	{
-    		for(GUIElement* ch : gui_root.childs)
-    		{
-    			ch->handleClick(currentMouseButton->state);
-    		}
     	}
     }
 
@@ -247,7 +218,6 @@ namespace danikk_engine
         screen_ratio_gz = static_cast<float>(width) / static_cast<float>(height);
         screen_ratio_lz = static_cast<float>(height) / static_cast<float>(width);
         glViewport(0, 0, width, height);
-        recalculateGuiLayout(gui_root);
     }
 
     static void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
@@ -356,8 +326,6 @@ namespace danikk_engine
 		initGlObjectManager();
 		initBuiltInMeshes();
 		initTextureRenderer();
-
-		gui_root.absolute_size = vec2(1.0f);
 
 		glfwSetWindowSize(window, window_size.x+1, window_size.y);
         glViewport(0, 0, framebuffer_size.x, framebuffer_size.y);
@@ -493,16 +461,6 @@ namespace danikk_engine
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	}
 
-	static void drawGui()
-	{
-		glDisable(GL_DEPTH_TEST);
-		for(GUIElement* child : gui_root.childs)
-		{
-			child->recursiveDraw();
-		}
-		glEnable(GL_DEPTH_TEST);
-	}
-
 	static void presentFrame()
 	{
 		glfwSwapBuffers(window);
@@ -523,7 +481,6 @@ namespace danikk_engine
 			cursor_delta = cursor_pos - last_cursor_pos;
 			last_cursor_pos = cursor_pos;
 
-			profileFramePhase("danikk_engine::drawGui", drawGui);
 			profileFramePhase("glfwSwapBuffers", presentFrame);
 			fps_counter.check();
 			glUniform1f(shader_layout_locations::time_factor, sin(game_time));
