@@ -36,8 +36,6 @@ this_dep = declare_dependency(
 deps = [
     danikk_framework_proj.get_variable('dep'),
     dependency('glfw3'),
-    dependency('libzip'),
-    dependency('assimp'),
     dependency('threads'),
     #dependency('dl'),
     this_dep
